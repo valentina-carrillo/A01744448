@@ -4290,7 +4290,7 @@ window.COTISOL_REPORTE=window.COTISOL_REPORTE||{
     var pages=[];
     /* 1 Portada */
     var cov='<section class="pg cv"><div class="cover">'+hex+'<div class="brand">'+logo+'<span>'+esc(CFGR.marca.prefijo)+'<i>'+esc(CFGR.marca.sufijo)+'</i></span></div>'+
-      '<h1>Propuesta técnico-comercial de sistema fotovoltaico</h1><p class="lead">'+esc(tipo)+' · '+esc(ciudad)+'</p><div class="bar"></div>'+
+      '<h1>Propuesta técnico-comercial de sistema fotovoltaico</h1><p class="lead">'+esc(ciudad)+(n(txt('qK'))>0?' · Sistema de '+f(n(txt('qK')),2)+' kWp':'')+'</p><div class="bar"></div>'+
       '<table><tr><td>Elaborado por</td><td><b>'+esc(name)+'</b></td></tr><tr><td>Matrícula</td><td>'+esc(mat)+'</td></tr>'+(gr?'<tr><td>Grupo</td><td>'+esc(gr)+'</td></tr>':'')+
       '<tr><td>Curso</td><td>'+esc(CFGR.curso)+'</td></tr>'+(CFGR.preparadoPara?'<tr><td>Preparado para</td><td>'+esc(CFGR.preparadoPara)+'</td></tr>':'')+'<tr><td>Fecha</td><td>'+esc(fecha)+'</td></tr></table>'+
       '<p class="legal">Dimensionamiento y cotización preliminar; no es un proyecto ejecutivo autorizado para construcción. '+esc(CFGR.nota||'')+'</p></div></section>';
