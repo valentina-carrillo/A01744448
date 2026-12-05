@@ -111,6 +111,8 @@ section::before{content:"";position:absolute;inset:0;pointer-events:none;backgro
 .btn:hover{transform:translateY(-2px)}
 .btn-primary{background:var(--grad-sun);color:var(--on-sun);box-shadow:var(--glow-sun)}
 .btn-primary:hover{color:var(--on-sun);box-shadow:0 14px 42px rgba(242,161,0,.52);filter:saturate(1.08)}
+.btn-demo{border-color:var(--sun-400)!important;color:var(--sun-400)!important}
+.btn-demo:hover{background:rgba(253,182,18,.14)!important}
 .btn-ghost{background:rgba(169,208,236,.06);border:1.5px solid var(--line-strong);color:var(--white)}
 .btn-ghost:hover{color:var(--sun-200);border-color:var(--sun-400);background:rgba(253,182,18,.07)}
 .btn-link{min-height:auto;padding:0;background:none;color:var(--sky-300);font-weight:700}
@@ -1398,6 +1400,7 @@ put();document.addEventListener("DOMContentLoaded",put)})();
       <div class="btns">
         <a class="btn btn-primary btn-arrow" href="#contacto">Cotiza ahora</a>
         <a class="btn btn-ghost" href="#simulador">Simula tu sistema</a>
+        <button type="button" class="btn btn-ghost btn-demo" id="demoAula">Ver demostración del aula</button>
       </div>
       <ul class="hero-points"><li>Resultados al instante</li><li>Calculado con tu consumo</li><li>Pensado para Culiacán</li></ul>
     </div>
@@ -4326,7 +4329,7 @@ window.COTISOL_REPORTE=window.COTISOL_REPORTE||{
     /* 4 Sistema recomendado */
     var ns=val('inNs'),np=val('inNp');
     var cks='';[].forEach.call(document.querySelectorAll('#checks li'),function(li){var ok=li.classList.contains('okk');var d=li.querySelector('div');var sm=d&&d.querySelector('small');var t=d?d.childNodes[0].textContent:'';cks+='<li class="'+(ok?'okk':'bad')+'"><span class="st">'+(ok?'CUMPLE':'NO CUMPLE')+'</span><div>'+esc(t)+(sm?'<small>'+esc(sm.textContent)+'</small>':'')+'</div></li>'});
-    var panelTbl=cp?'<table><tr><th>Componente</th><th>Dato</th></tr><tr><td>Marca y modelo</td><td>'+esc(cp.marca+' '+cp.modelo)+'</td></tr><tr><td>Tecnología</td><td>'+esc(cp.tecnologia||'—')+'</td></tr><tr><td>Potencia nominal</td><td>'+f(cp.wp)+' Wp</td></tr>'+(cp.pallet?'<tr><td>Pallet de referencia</td><td>'+cp.pallet+' módulos</td></tr>':'')+'<tr><td>Precio de referencia por panel</td><td>'+(typeof cp.precio==='number'?money(cp.precio):'<span class="pend">Por confirmar</span>')+'</td></tr>'+((cp.proveedor||cp.fecha)?'<tr><td>Proveedor y fecha de consulta</td><td>'+esc([cp.proveedor,cp.fecha?'consulta: '+cp.fecha:''].filter(Boolean).join(', '))+'</td></tr>':'')+(cp.enlace?'<tr><td>Enlace</td><td>'+esc(cp.enlace)+'</td></tr>':'')+'</table>':
+    var panelTbl=cp?'<table><tr><th>Componente</th><th>Dato</th></tr><tr><td>Marca y modelo</td><td>'+esc(cp.marca+' '+cp.modelo)+'</td></tr><tr><td>Tecnología y potencia</td><td>'+esc(cp.tecnologia||'—')+' · '+f(cp.wp)+' Wp</td></tr><tr><td>Precio de referencia por panel</td><td>'+(typeof cp.precio==='number'?money(cp.precio):'<span class="pend">Por confirmar</span>')+(cp.pallet?' (pallet de '+cp.pallet+' módulos)':'')+'</td></tr>'+((cp.proveedor||cp.fecha)?'<tr><td>Proveedor y fecha de consulta</td><td>'+esc([cp.proveedor,cp.fecha?'consulta: '+cp.fecha:''].filter(Boolean).join(', '))+'</td></tr>':'')+(cp.enlace?'<tr><td>Enlace</td><td>'+esc(cp.enlace)+'</td></tr>':'')+'</table>':
       '<div class="box">No se eligió un panel del catálogo: el cálculo usa un <b>panel de referencia de '+f(P)+' W</b> con valores de ejemplo. Elige un modelo en el catálogo para incluir marca, modelo y precio.</div>';
     var bk=window.cotisolBanco&&window.cotisolBanco(),bat='';
     if(bk){bat='<h2>Banco de baterías</h2><p class="sub">Cuánto almacenamiento se necesita para respaldar el aula.</p><table><tr><th>Concepto</th><th class="n">Resultado</th></tr>'+
@@ -4550,6 +4553,73 @@ window.COTISOL_REPORTE=window.COTISOL_REPORTE||{
   document.addEventListener('input',function(){setTimeout(upd,0)});
   document.addEventListener('cotisol:panel',function(){setTimeout(upd,0)});
   upd();
+})();
+</script>
+<script>
+/* El arreglo (paneles en serie y en paralelo) sigue a los paneles calculados.
+   Usa el mismo botón "Armar el arreglo con estos paneles" del bloque original, sin cambiar su cálculo.
+   Si la persona edita Ns o Np a mano, se respeta lo que escribió. */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var btn=$('toArray'),ns=$('inNs'),np=$('inNp');if(!btn||!ns||!np)return;
+  var manual=false,t=null;
+  function mark(e){if(e.isTrusted)manual=true}
+  ns.addEventListener('input',mark);np.addEventListener('input',mark);
+  [].forEach.call(document.querySelectorAll('.stepper button'),function(b){b.addEventListener('click',mark)});
+  function sync(){
+    if(manual)return;
+    /* sin href mientras se pulsa: así no hay desplazamiento a #arreglo */
+    var h=btn.getAttribute('href');btn.removeAttribute('href');
+    try{btn.click()}finally{if(h!==null)btn.setAttribute('href',h)}
+  }
+  function later(){clearTimeout(t);t=setTimeout(sync,0)}
+  document.addEventListener('input',later);
+  document.addEventListener('cotisol:panel',later);
+  document.addEventListener('cotisol:aula',later);
+  later();
+})();
+</script>
+<script>
+/* Demostración del aula en un clic: carga el caso de estudio (aula típica con valores estimados),
+   elige el panel Leapton 730 W, incluye el banco de baterías y lleva a la propuesta.
+   Solo usa botones y funciones que ya existen; no cambia ningún cálculo. */
+(function(){
+  var $=function(i){return document.getElementById(i)},b=$('demoAula');if(!b)return;
+  b.addEventListener('click',function(){
+    var ej=$('auEj');if(ej)ej.click();
+    var P=(window.COTISOL_PANELES||[]).filter(function(p){return p.id==='leapton-730'})[0];
+    if(P&&window.cotisolUsePanel)window.cotisolUsePanel(P);
+    var c=$('btInc');if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}
+    setTimeout(function(){
+      var t=$('cotizacion');
+      if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+    },300);
+  });
+})();
+</script>
+<script>
+/* Verificación de potencia del inversor. Datos de la ficha técnica del Growatt MIN10000TLX2 (SYSCOM):
+   potencia nominal 10,000 W y potencia fotovoltaica recomendada máxima 15,000 W.
+   Se agrega como un renglón más de la lista de compatibilidad; el bloque original no se modifica. */
+window.COTISOL_INVERSOR_POT=window.COTISOL_INVERSOR_POT||{nominalW:10000,maxFvW:15000,fuente:'ficha técnica de SYSCOM'};
+(function(){
+  var $=function(i){return document.getElementById(i)},ul=$('checks'),C=window.COTISOL_INVERSOR_POT,busy=false;
+  if(!ul)return;
+  function fmt(n,d){return n.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function add(){
+    if(busy||!ul.children.length||ul.querySelector('[data-pot]'))return;
+    var ns=parseFloat($('inNs').value),np=parseFloat($('inNp').value),P=parseFloat($('inP').value);
+    if(!(ns>0&&np>0&&P>0))return;
+    var pa=ns*np*P,ok=pa<=C.maxFvW;
+    var li=document.createElement('li');li.className=ok?'okk':'bad';li.setAttribute('data-pot','1');
+    var st=document.createElement('span');st.className='st';st.textContent=ok?'CUMPLE':'NO CUMPLE';
+    var d=document.createElement('div');d.textContent='Potencia del arreglo: '+fmt(pa/1000,2)+' kWp ≤ '+fmt(C.maxFvW/1000,0)+' kWp (máximo recomendado del inversor)';
+    var sm=document.createElement('small');sm.textContent='Ns · Np · P = '+fmt(pa,0)+' W. El inversor entrega '+fmt(C.nominalW/1000,0)+' kW en CA; relación del arreglo con esa potencia: '+fmt(pa/C.nominalW,2)+'.';
+    d.appendChild(sm);li.appendChild(st);li.appendChild(d);
+    busy=true;ul.appendChild(li);busy=false;
+  }
+  new MutationObserver(function(){if(!busy)add()}).observe(ul,{childList:true});
+  add();
 })();
 </script>
 </body>
